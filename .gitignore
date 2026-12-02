@@ -1,0 +1,14 @@
+# dependências e builds
+node_modules/
+web/dist/
+build/
+*.apk
+
+# chave de assinatura: NUNCA versionar
+*.keystore
+*.jks
+
+# sistema
+.DS_Store
+Thumbs.db
+*.idsig
