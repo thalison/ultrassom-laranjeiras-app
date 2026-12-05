@@ -15,6 +15,11 @@ O front-end foi construído em React e é o mesmo da versão web, que consome a 
 - Data no formato dd/mm/aaaa, com máscara e seletor de calendário
 - Máscara de telefone e atalho para ligar para o paciente
 
+### Lembrete pelo WhatsApp
+- Botão em cada exame (de hoje em diante) que abre a conversa com o paciente, com a mensagem de confirmação pronta: nome, exame, dia ("hoje", "amanhã", "na terça-feira (08/12)") e horário
+- Registro de lembrete enviado, com a hora do envio; o registro é apagado se a data ou o horário do exame mudar
+- O texto da mensagem fica em `web/src/utils/whatsapp.js`
+
 ### Exames realizados
 - Marcação do exame como realizado, informando valor e forma de pagamento (Dinheiro ou Pix)
 - Aba própria com busca, filtros por período (Hoje, 7 dias, Este mês, Todos) e por forma de pagamento
@@ -50,6 +55,7 @@ ultrassom-app/
 │   │   │   └── Toast.jsx              # mensagens de sucesso e erro
 │   │   ├── services/api.js       # armazenamento local com as regras da API
 │   │   ├── utils/format.js       # datas, horários, telefone e valores
+│   │   ├── utils/whatsapp.js     # mensagem e link do lembrete pelo WhatsApp
 │   │   ├── assets/logo.png
 │   │   ├── App.jsx
 │   │   └── styles.css
@@ -69,7 +75,7 @@ O `services/api.js` expõe as mesmas funções da versão web (`listExams`, `get
 
 Cada exame tem um `status` (`agendado` ou `realizado`). Os valores são guardados em centavos (`price_cents`) para evitar erros de arredondamento com números decimais.
 
-O Vite gera um único `index.html` com JavaScript, CSS e imagens embutidos. O `MainActivity.java` abre esse arquivo em um WebView, converte os diálogos de confirmação do JavaScript em diálogos nativos do Android e encaminha os links de telefone para o discador.
+O Vite gera um único `index.html` com JavaScript, CSS e imagens embutidos. O `MainActivity.java` abre esse arquivo em um WebView, converte os diálogos de confirmação do JavaScript em diálogos nativos do Android e encaminha os links externos para os apps do celular: telefone para o discador e `wa.me` para o WhatsApp.
 
 ## Executando em desenvolvimento
 
@@ -87,7 +93,7 @@ Requer Linux (ou WSL no Windows):
 
 ```bash
 sudo apt install android-sdk-platform-23 aapt apksigner zipalign dalvik-exchange openjdk-21-jdk nodejs npm
-VERSION_CODE=5 VERSION_NAME=1.3 ./build-apk.sh
+VERSION_CODE=6 VERSION_NAME=1.4 ./build-apk.sh
 ```
 
 O arquivo `ultrassom-laranjeiras.apk` é gerado na raiz do projeto.
@@ -119,6 +125,7 @@ Requer Android 7.0 ou superior.
 | 1.1 | 2 | Tela de abertura |
 | 1.1 | 3 | Logo em alta resolução |
 | 1.2 | 4 | Exames realizados, com valor, forma de pagamento e totais |
+| 1.3 | 5 | Lembrete de confirmação pelo WhatsApp |
 
 ## Autor
 

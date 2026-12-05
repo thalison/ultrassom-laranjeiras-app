@@ -146,6 +146,16 @@ export default function App() {
     }
   }
 
+  // O link abre o WhatsApp; aqui só registra o envio
+  async function handleReminder(exam) {
+    try {
+      const updated = await api.markReminderSent(exam.id);
+      setExams((current) => current.map((item) => (item.id === exam.id ? normalizeExam(updated) : item)));
+    } catch (error) {
+      setToast({ type: "error", message: error.message });
+    }
+  }
+
   async function handleReopen(exam) {
     const confirmed = window.confirm(
       `Desfazer o exame realizado de ${exam.patient_name}? Ele volta para a agenda e o valor é apagado.`,
@@ -319,6 +329,7 @@ export default function App() {
                 onEdit={handleEdit}
                 onDelete={handleDelete}
                 onComplete={setCompletingExam}
+              onReminder={handleReminder}
               />
             )}
           </section>

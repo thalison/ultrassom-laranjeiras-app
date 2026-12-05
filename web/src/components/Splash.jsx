@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import logo from "../assets/logo.png";
 
-export const APP_VERSION = "1.2";
+export const APP_VERSION = "1.3";
 
 const SHOW_TIME = 2200; // quanto tempo a abertura fica na tela
 const FADE_OUT_TIME = 500; // duração do sumiço no final (igual ao CSS)
