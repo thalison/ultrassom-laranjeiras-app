@@ -137,7 +137,12 @@ export function updateExam(id, data) {
     return fail("Horário já está ocupado");
   }
 
-  exams[index] = { ...exams[index], ...result };
+  // Se a data ou o horário mudou, o lembrete enviado antes ficou desatualizado
+  const previous = exams[index];
+  const rescheduled = previous.exam_date !== result.exam_date || previous.exam_time !== result.exam_time;
+
+  exams[index] = { ...previous, ...result };
+  if (rescheduled) delete exams[index].reminder_sent_at;
   writeAll(exams);
 
   return respond({ message: "Exame atualizado com sucesso!" });
@@ -178,6 +183,21 @@ export function completeExam(id, { price_cents, payment_method }) {
   writeAll(exams);
 
   return respond({ message: "Exame marcado como realizado!" });
+}
+
+// PATCH /exams/:id/lembrete — registra que o lembrete pelo WhatsApp foi enviado
+export function markReminderSent(id) {
+  const idNumber = validateId(id);
+  if (idNumber === null) return fail("ID inválido");
+
+  const exams = readAll();
+  const exam = exams.find((item) => item.id === idNumber);
+  if (!exam) return fail("Exame não encontrado");
+
+  exam.reminder_sent_at = new Date().toISOString();
+  writeAll(exams);
+
+  return respond(exam);
 }
 
 // PATCH /exams/:id/agendado — desfaz o "realizado" e devolve o exame para a Agenda

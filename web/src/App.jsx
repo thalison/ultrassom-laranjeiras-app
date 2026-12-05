@@ -160,6 +160,17 @@ export default function App() {
     }
   }
 
+  // ----- LEMBRETE PELO WHATSAPP -----
+  // O link abre o WhatsApp; aqui só registramos que o lembrete foi enviado
+  async function handleReminder(exam) {
+    try {
+      const updated = await api.markReminderSent(exam.id);
+      setExams((current) => current.map((item) => (item.id === exam.id ? normalizeExam(updated) : item)));
+    } catch (error) {
+      setToast({ type: "error", message: error.message });
+    }
+  }
+
   // ----- DESFAZER "REALIZADO" (volta para a Agenda) -----
   async function handleReopen(exam) {
     const confirmed = window.confirm(
@@ -345,6 +356,7 @@ export default function App() {
                 onEdit={handleEdit}
                 onDelete={handleDelete}
                 onComplete={setCompletingExam}
+              onReminder={handleReminder}
               />
             )}
           </section>

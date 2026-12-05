@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import logo from "../assets/logo.png";
 
 // Versão exibida no rodapé da abertura (mude aqui a cada versão nova)
-export const APP_VERSION = "1.2";
+export const APP_VERSION = "1.3";
 
 // Tempos da animação (em milissegundos)
 const SHOW_TIME = 2200; // quanto tempo a abertura fica na tela
