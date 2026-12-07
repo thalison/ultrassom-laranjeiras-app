@@ -9,6 +9,7 @@ O front-end foi construído em React e é o mesmo da versão web, que consome a 
 
 ### Agenda
 - Cadastro, edição e exclusão de exames
+- Autocompletar do paciente: ao digitar o nome, o app sugere pacientes já atendidos (busca sem acento e pelo começo de cada palavra); escolher um preenche nome e telefone
 - Lista agrupada por dia, com filtros (Próximos, Hoje, Anteriores, Todos) e busca por paciente, exame ou telefone
 - Horários de 30 em 30 minutos, com os horários já ocupados bloqueados na data escolhida
 - Impede dois exames na mesma data e horário
@@ -56,6 +57,7 @@ ultrassom-app/
 │   │   ├── services/api.js       # armazenamento local com as regras da API
 │   │   ├── utils/format.js       # datas, horários, telefone e valores
 │   │   ├── utils/whatsapp.js     # mensagem e link do lembrete pelo WhatsApp
+│   │   ├── utils/patients.js     # lista de pacientes e busca do autocompletar
 │   │   ├── assets/logo.png
 │   │   ├── App.jsx
 │   │   └── styles.css
@@ -93,7 +95,7 @@ Requer Linux (ou WSL no Windows):
 
 ```bash
 sudo apt install android-sdk-platform-23 aapt apksigner zipalign dalvik-exchange openjdk-21-jdk nodejs npm
-VERSION_CODE=6 VERSION_NAME=1.4 ./build-apk.sh
+VERSION_CODE=7 VERSION_NAME=1.5 ./build-apk.sh
 ```
 
 O arquivo `ultrassom-laranjeiras.apk` é gerado na raiz do projeto.
@@ -126,6 +128,7 @@ Requer Android 7.0 ou superior.
 | 1.1 | 3 | Logo em alta resolução |
 | 1.2 | 4 | Exames realizados, com valor, forma de pagamento e totais |
 | 1.3 | 5 | Lembrete de confirmação pelo WhatsApp |
+| 1.4 | 6 | Autocompletar de pacientes no cadastro |
 
 ## Autor
 

@@ -1,5 +1,6 @@
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { formatDateBR, formatPhone, maskDateBR, onlyDigits, parseDateBR, todayISO } from "../utils/format";
+import { buildPatientList, searchPatients } from "../utils/patients";
 
 const EMPTY_FORM = {
   patient_name: "",
@@ -86,6 +87,40 @@ export default function ExamForm({ exam, exams = [], onSubmit, onCancel, saving,
 
   const isEditing = Boolean(exam);
 
+  // Autocompletar de pacientes
+  const patients = useMemo(() => buildPatientList(exams), [exams]);
+  const [showSuggestions, setShowSuggestions] = useState(false);
+  const [highlighted, setHighlighted] = useState(0); // sugestão destacada pelo teclado
+
+  const suggestions =
+    showSuggestions && form.patient_name.trim().length >= 2
+      ? searchPatients(patients, form.patient_name).filter(
+          (patient) => !(patient.name === form.patient_name.trim() && patient.phone === onlyDigits(form.phone)),
+        )
+      : [];
+
+  function selectPatient(patient) {
+    setForm((current) => ({ ...current, patient_name: patient.name, phone: formatPhone(patient.phone) }));
+    setErrors((current) => ({ ...current, patient_name: undefined, phone: undefined }));
+    setShowSuggestions(false);
+  }
+
+  function handleNameKeyDown(event) {
+    if (suggestions.length === 0) return;
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      setHighlighted((index) => (index + 1) % suggestions.length);
+    } else if (event.key === "ArrowUp") {
+      event.preventDefault();
+      setHighlighted((index) => (index - 1 + suggestions.length) % suggestions.length);
+    } else if (event.key === "Enter") {
+      event.preventDefault();
+      selectPatient(suggestions[Math.min(highlighted, suggestions.length - 1)]);
+    } else if (event.key === "Escape") {
+      setShowSuggestions(false);
+    }
+  }
+
   // Mantém valores antigos que não estão mais nas listas
   const options =
     exam && exam.exam_name && !EXAM_OPTIONS.includes(exam.exam_name)
@@ -162,13 +197,50 @@ export default function ExamForm({ exam, exams = [], onSubmit, onCancel, saving,
       </div>
 
       <Field label="Nome do paciente" error={errors.patient_name}>
-        <input
-          name="patient_name"
-          value={form.patient_name}
-          onChange={handleChange}
-          placeholder="Ex.: João da Silva"
-          autoComplete="off"
-        />
+        <div className="autocomplete">
+          <input
+            name="patient_name"
+            value={form.patient_name}
+            onChange={(event) => {
+              handleChange(event);
+              setShowSuggestions(true);
+              setHighlighted(0);
+            }}
+            onFocus={() => setShowSuggestions(true)}
+            onBlur={() => setShowSuggestions(false)}
+            onKeyDown={handleNameKeyDown}
+            placeholder="Digite para buscar ou cadastrar"
+            autoComplete="off"
+            role="combobox"
+            aria-expanded={suggestions.length > 0}
+            aria-controls="patient-suggestions"
+          />
+
+          {suggestions.length > 0 && (
+            <ul className="suggestions" id="patient-suggestions" role="listbox">
+              {suggestions.map((patient, index) => (
+                <li
+                  key={patient.phone}
+                  role="option"
+                  aria-selected={index === highlighted}
+                  className={`suggestion ${index === highlighted ? "is-highlighted" : ""}`}
+                  // mousedown: dispara antes do blur do input
+                  onMouseDown={(event) => {
+                    event.preventDefault();
+                    selectPatient(patient);
+                  }}
+                  onMouseEnter={() => setHighlighted(index)}
+                >
+                  <strong>{patient.name}</strong>
+                  <span>
+                    {formatPhone(patient.phone)} · último exame em {formatDateBR(patient.lastExamDate)}
+                    {patient.count > 1 ? ` · ${patient.count} exames` : ""}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
       </Field>
 
       <Field label="Telefone" error={errors.phone}>
